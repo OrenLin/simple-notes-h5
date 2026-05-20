@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>简易记事本 H5</title>
+    <style>
+      :root {
+        --bg: #f6f1e8;
+        --panel: rgba(255, 255, 255, 0.72);
+        --panel-strong: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --primary-strong: #1d4ed8;
+        --danger: #dc2626;
+        --border: rgba(31, 41, 55, 0.12);
+        --shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 30%),
+          radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 24%),
+          linear-gradient(180deg, #fbf8f2 0%, #f4efe6 100%);
+        min-height: 100vh;
+      }
+
+      .app {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 16px 40px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 44px);
+        letter-spacing: -0.03em;
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 62ch;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--panel);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      .editor,
+      .notes {
+        padding: 18px;
+      }
+
+      .section-title {
+        margin: 0 0 14px;
+        font-size: 18px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      label {
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 15px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.88);
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      textarea {
+        min-height: 160px;
+        resize: vertical;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: rgba(37, 99, 235, 0.5);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 14px;
+        padding: 11px 14px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-strong);
+      }
+
+      .btn-secondary {
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--primary-strong);
+      }
+
+      .btn-danger {
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--danger);
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .toolbar input {
+        flex: 1 1 220px;
+      }
+
+      .status {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+        color: var(--muted);
+        font-size: 14px;
+        flex-wrap: wrap;
+      }
+
+      .note-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .note-item {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(31, 41, 55, 0.09);
+        border-radius: 18px;
+        padding: 14px;
+      }
+
+      .note-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .note-title {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .badge {
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.12);
+        color: var(--primary-strong);
+        white-space: nowrap;
+      }
+
+      .note-meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+
+      .tag-list {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 0 0 12px;
+      }
+
+      .tag {
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.14);
+        color: #92400e;
+      }
+
+      .note-content {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        color: #374151;
+        margin: 0 0 12px;
+      }
+
+      .note-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .empty {
+        padding: 30px 18px;
+        text-align: center;
+        color: var(--muted);
+        border: 1px dashed rgba(31, 41, 55, 0.14);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.45);
+      }
+
+      .footer-tip {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero">
+        <h1>简易记事本</h1>
+        <p>一个轻量级 H5 记事工具，支持创建、编辑、删除、搜索和置顶，数据会自动保存在浏览器本地。</p>
+      </section>
+
+      <section class="layout">
+        <article class="card editor">
+          <h2 class="section-title">新建 / 编辑笔记</h2>
+          <div class="field">
+            <label for="title">标题</label>
+            <input id="title" type="text" placeholder="例如：周报待办" maxlength="50" />
+          </div>
+          <div class="field">
+            <label for="content">内容</label>
+            <textarea id="content" placeholder="记录你的想法、待办、灵感..." maxlength="2000"></textarea>
+          </div>
+          <div class="field">
+            <label for="tags">标签</label>
+            <input id="tags" type="text" placeholder="例如：工作, 计划, 灵感" />
+            <div class="hint">可手动输入，也会根据内容自动提取关键词生成简单标签，多个标签用逗号分隔。</div>
+          </div>
+          <div class="actions">
+            <button class="btn-primary" id="saveBtn">保存笔记</button>
+            <button class="btn-secondary" id="clearBtn">清空编辑区</button>
+          </div>
+          <div class="footer-tip">
+            简要功能：新增、编辑、删除、置顶、搜索、自动保存。<br />
+            适合做一个简单可用的笔记 H5 原型。
+          </div>
+        </article>
+
+        <article class="card notes">
+          <h2 class="section-title">笔记管理</h2>
+          <div class="toolbar">
+            <input id="search" type="search" placeholder="搜索标题或内容" />
+            <input id="tagFilter" type="search" placeholder="按标签筛选，例如：工作" />
+            <button class="btn-secondary" id="exportBtn">导出 JSON</button>
+            <button class="btn-secondary" id="resetBtn">恢复示例</button>
+          </div>
+          <div class="status">
+            <span id="countInfo">0 条笔记</span>
+            <span id="editingInfo">当前：新建模式</span>
+          </div>
+          <div id="noteList" class="note-list"></div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "simple-note-h5-notes";
+      const titleInput = document.getElementById("title");
+      const contentInput = document.getElementById("content");
+      const tagsInput = document.getElementById("tags");
+      const saveBtn = document.getElementById("saveBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const searchInput = document.getElementById("search");
+      const tagFilterInput = document.getElementById("tagFilter");
+      const exportBtn = document.getElementById("exportBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const noteList = document.getElementById("noteList");
+      const countInfo = document.getElementById("countInfo");
+      const editingInfo = document.getElementById("editingInfo");
+
+      let notes = loadNotes();
+      let editingId = null;
+
+      function loadNotes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return sampleNotes();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : sampleNotes();
+        } catch {
+          return sampleNotes();
+        }
+      }
+
+      function sampleNotes() {
+        return [
+          {
+            id: crypto.randomUUID(),
+            title: "欢迎使用",
+            content: "点击左侧可以新建或编辑笔记。\n支持搜索、置顶和删除，内容会自动保存到本地。",
+            tags: ["使用说明", "引导"],
+            createdAt: Date.now() - 86400000,
+            updatedAt: Date.now() - 86400000,
+            pinned: true,
+          },
+          {
+            id: crypto.randomUUID(),
+            title: "今天要做的事",
+            content: "1. 完成 H5 页面\n2. 检查交互\n3. 预览效果",
+            tags: ["待办", "工作"],
+            createdAt: Date.now() - 3600000,
+            updatedAt: Date.now() - 3600000,
+            pinned: false,
+          },
+        ];
+      }
+
+      function saveNotes() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+
+      function normalizeTags(value) {
+        return value
+          .split(/[,，、\n]/)
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+          .map((tag) => tag.replace(/\s+/g, " "))
+          .slice(0, 12);
+      }
+
+      function autoTagsFromContent(title, content) {
+        const text = `${title} ${content}`.toLowerCase();
+        const rules = [
+          ["工作", /工作|会议|汇报|项目|需求|开发|对接|排期|老板|客户/],
+          ["待办", /待办|todo|事项|需要|记得|安排|处理|完成/],
+          ["灵感", /灵感|想法|创意|点子|思路|建议/],
+          ["学习", /学习|笔记|总结|课程|复盘|知识|阅读|练习/],
+          ["生活", /生活|购物|家里|健康|运动|饮食|旅行|日常/],
+          ["情绪", /开心|难过|焦虑|压力|情绪|心情|烦躁|平静/],
+          ["计划", /计划|安排|目标|规划|预期|打算/],
+          ["复盘", /复盘|总结|回顾|反思|收获/],
+        ];
+
+        return rules.filter(([, rule]) => rule.test(text)).map(([tag]) => tag);
+      }
+
+      function mergeTags(manualTags, autoTags) {
+        return Array.from(new Set([...manualTags, ...autoTags]));
+      }
+
+      function render() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const tagKeyword = tagFilterInput.value.trim().toLowerCase();
+        const filtered = notes
+          .filter((note) => {
+            const text = `${note.title}\n${note.content}`.toLowerCase();
+            const tags = (note.tags || []).join(" ").toLowerCase();
+            return text.includes(keyword) && (!tagKeyword || tags.includes(tagKeyword));
+          })
+          .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
+
+        countInfo.textContent = `${filtered.length} 条笔记`;
+        editingInfo.textContent = editingId ? "当前：编辑中" : "当前：新建模式";
+
+        if (!filtered.length) {
+          noteList.innerHTML = `<div class="empty">没有找到匹配的笔记，试试换个关键词。</div>`;
+          return;
+        }
+
+        noteList.innerHTML = filtered
+          .map(
+            (note) => `
+            <article class="note-item">
+              <div class="note-top">
+                <h3 class="note-title">${escapeHtml(note.title || "未命名笔记")}</h3>
+                ${note.pinned ? '<span class="badge">已置顶</span>' : ""}
+              </div>
+              <div class="note-meta">
+                <span>创建：${formatTime(note.createdAt)}</span>
+                <span>更新：${formatTime(note.updatedAt)}</span>
+              </div>
+              <div class="tag-list">
+                ${(note.tags || [])
+                  .map((tag) => `<span class="tag">#${escapeHtml(tag)}</span>`)
+                  .join("")}
+              </div>
+              <p class="note-content">${escapeHtml(note.content || "")}</p>
+              <div class="note-actions">
+                <button class="btn-secondary" data-action="edit" data-id="${note.id}">编辑</button>
+                <button class="btn-secondary" data-action="pin" data-id="${note.id}">${note.pinned ? "取消置顶" : "置顶"}</button>
+                <button class="btn-danger" data-action="delete" data-id="${note.id}">删除</button>
+              </div>
+            </article>
+          `
+          )
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function resetEditor() {
+        titleInput.value = "";
+        contentInput.value = "";
+        tagsInput.value = "";
+        editingId = null;
+        editingInfo.textContent = "当前：新建模式";
+      }
+
+      function fillEditor(note) {
+        titleInput.value = note.title;
+        contentInput.value = note.content;
+        tagsInput.value = (note.tags || []).join(", ");
+        editingId = note.id;
+        editingInfo.textContent = "当前：编辑中";
+        titleInput.focus();
+      }
+
+      function upsertNote() {
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        const manualTags = normalizeTags(tagsInput.value);
+        const autoTags = autoTagsFromContent(title, content);
+        const tags = mergeTags(manualTags, autoTags);
+
+        if (!title && !content) {
+          alert("请先填写标题或内容。");
+          return;
+        }
+
+        if (editingId) {
+          notes = notes.map((note) =>
+            note.id === editingId
+              ? { ...note, title: title || "未命名笔记", content, tags, updatedAt: Date.now() }
+              : note
+          );
+        } else {
+          notes.unshift({
+            id: crypto.randomUUID(),
+            title: title || "未命名笔记",
+            content,
+            tags,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            pinned: false,
+          });
+        }
+
+        saveNotes();
+        resetEditor();
+        render();
+      }
+
+      noteList.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+
+        const { action, id } = button.dataset;
+        const note = notes.find((item) => item.id === id);
+        if (!note) return;
+
+        if (action === "edit") {
+          fillEditor(note);
+        }
+
+        if (action === "pin") {
+          notes = notes.map((item) =>
+            item.id === id ? { ...item, pinned: !item.pinned, updatedAt: Date.now() } : item
+          );
+          saveNotes();
+          render();
+        }
+
+        if (action === "delete") {
+          if (!confirm("确定删除这条笔记吗？")) return;
+          notes = notes.filter((item) => item.id !== id);
+          if (editingId === id) resetEditor();
+          saveNotes();
+          render();
+        }
+      });
+
+      saveBtn.addEventListener("click", upsertNote);
+      clearBtn.addEventListener("click", resetEditor);
+      searchInput.addEventListener("input", render);
+      tagFilterInput.addEventListener("input", render);
+
+      exportBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "notes.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (!confirm("恢复示例数据会覆盖当前本地笔记，确定吗？")) return;
+        notes = sampleNotes();
+        saveNotes();
+        resetEditor();
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
